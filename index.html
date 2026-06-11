@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoL AI 챔피언 가이드 & 연구소</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #f8fafc;
+    }
+
+    .container {
+      width: min(1000px, 94%);
+      margin: 40px auto;
+      background: #1e293b;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      border: 1px solid #334155;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 32px;
+      color: #38bdf8;
+      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.2);
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      margin-bottom: 32px;
+      font-size: 15px;
+    }
+
+    /* 인증 섹션 */
+    .auth-box {
+      max-width: 400px;
+      margin: 40px auto;
+      background: #0f172a;
+      padding: 30px;
+      border-radius: 20px;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-box h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      text-align: center;
+      color: #f1f5f9;
+    }
+
+    /* 공통 입력창 및 버튼 */
+    input, textarea {
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #f1f5f9;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 0 20px;
+      height: 46px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: bold;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      opacity: 0.95;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+      transform: none;
+    }
+
+    /* 버튼 테마 색상 */
+    .primary-btn { background: #38bdf8; color: #0f172a; }
+    .secondary-btn { background: #6366f1; color: #ffffff; }
+    .danger-btn { background: #ef4444; color: #ffffff; }
+    .dark-btn { background: #475569; color: #ffffff; }
+    .success-btn { background: #10b981; color: #ffffff; }
+
+    .notice {
+      max-width: 400px;
+      margin: 16px auto 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: #1e1b4b;
+      color: #c7d2fe;
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    /* 메인 앱 섹션 */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      border-radius: 16px;
+      background: #0f172a;
+      margin-bottom: 28px;
+      border: 1px solid #334155;
+    }
+
+    .user-info { font-size: 14px; color: #94a3b8; }
+    .user-info strong { color: #f1f5f9; }
+
+    /* 대시보드 그리드 분할 */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 28px;
+    }
+
+    @media (max-width: 850px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 검색 및 AI 분석 영역 */
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .search-box input { flex: 1; }
+
+    .ai-response-area {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 20px;
+      min-height: 350px;
+      margin-bottom: 16px;
+    }
+
+    .response-box {
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #e2e8f0;
+      font-size: 15px;
+    }
+
+    /* 가이드 저장 폼 영역 */
+    .save-form {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .save-form textarea { min-height: 100px; resize: vertical; padding-top: 12px; }
+
+    /* 실시간 나의 저장고 목록 */
+    .my-storage-section {
+      display: flex;
+      flex-direction: column;
+    }
+    .section-title {
+      font-size: 20px;
+      margin: 0 0 14px;
+      color: #38bdf8;
+      font-weight: bold;
+    }
+
+    .status {
+      min-height: 24px;
+      color: #94a3b8;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .list { display: flex; flex-direction: column; gap: 14px; max-height: 650px; overflow-y: auto; padding-right: 4px; }
+    .item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 16px;
+      border-radius: 16px;
+    }
+    .item-title { margin: 0 0 6px; font-size: 18px; font-weight: bold; color: #f1f5f9; }
+    .item-content { margin: 0; color: #94a3b8; line-height: 1.6; font-size: 14px; white-space: pre-wrap; }
+    .item-date { margin-top: 10px; font-size: 12px; color: #64748b; }
+    .item-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+
+    .edit-box { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .edit-box textarea { min-height: 80px; }
+    .edit-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+    .empty { text-align: center; padding: 40px; color: #64748b; background: #0f172a; border-radius: 16px; border: 1px dashed #334155; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>LoL AI 챔피언 연구소</h1>
+    <div class="subtitle">AI 기반 실시간 챔피언 성능 분석 & 나만의 공략 저장소</div>
+
+    <section id="authSection">
+      <div class="auth-box">
+        <h2>로그인 / 회원가입</h2>
+        <input id="emailInput" type="email" placeholder="이메일 주소" />
+        <input id="passwordInput" type="password" placeholder="비밀번호 (6자리 이상)" />
+        <button class="primary-btn" id="loginBtn">로그인</button>
+        <button class="secondary-btn" id="signupBtn">회원가입</button>
+      </div>
+      <div class="notice">
+        처음 방문하셨다면 이메일과 비밀번호를 적고 [회원가입]을,<br />
+        기존 유저분들은 [로그인]을 눌러주세요.
+      </div>
+    </section>
+
+    <section id="mainSection" class="hidden">
+      <div class="top-bar">
+        <div class="user-info">
+          소환사 계정: <strong id="userEmail"></strong>
+        </div>
+        <button class="dark-btn" id="logoutBtn">로그아웃</button>
+      </div>
+
+      <div class="main-grid">
+        <div>
+          <div class="section-title">🤖 AI 실시간 챔피언 분석</div>
+          <div class="search-box">
+            <input id="champSearchInput" type="text" placeholder="분석할 챔피언 입력 (예: 제드, 아리, 리신)" />
+            <button class="primary-btn" id="askAiBtn">AI 분석 요청</button>
+          </div>
+
+          <div class="ai-response-area">
+            <div id="aiResponseBox" class="response-box">챔피언을 입력하고 분석 요청 버튼을 누르면 AI 챌린저 코치가 성능, 카운터, 핵심 스킬 콤보를 요약해 줍니다.</div>
+          </div>
+
+          <div class="save-form">
+            <div style="font-weight: bold; font-size: 15px; color: #f1f5f9;">📋 분석 내용을 내 가이드북에 저장</div>
+            <input id="storageTitleInput" type="text" placeholder="저장할 메모 제목 (예: 제드 핵심 공략)" />
+            <textarea id="storageContentInput" placeholder="이곳에 AI 분석 내용이나 나만의 필기 노트를 편집하여 저장하세요."></textarea>
+            <button class="success-btn" id="saveNoteBtn">나의 저장소에 추가</button>
+          </div>
+        </div>
+
+        <div class="my-storage-section">
+          <div class="section-title">📂 나의 비밀 가이드북</div>
+          <div id="status" class="status"></div>
+          <div id="dataList" class="list"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import {
+      getDatabase,
+      ref,
+      push,
+      set,
+      update,
+      remove,
+      onValue,
+      off
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+    // [전달해주신 파이어베이스 설정 데이터값 유지]
+    const firebaseConfig = {
+      apiKey: "AIzaSyBqIUBgKynvB0KmKnOohyLs4hDeBQbNMPE",
+      authDomain: "test-972ab.firebaseapp.com",
+      databaseURL: "https://test-972ab-default-rtdb.firebaseio.com",
+      projectId: "test-972ab",
+      storageBucket: "test-972ab.firebasestorage.app",
+      messagingSenderId: "50303812036",
+      appId: "1:50303812036:web:0821f64ac88d5c102e2491",
+      measurementId: "G-KCVKTSY2Q2"
+    };
+
+    // [전달해주신 Apps Script 중계 API URL 유지]
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhsp_u9sFiNn_C04fxeXFrHvv-PRpFRFzSp9KWiG88AM87aQyYhUYUQ4PTLRNbMt38PA/exec';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const database = getDatabase(app);
+
+    // DOM 객체 바인딩
+    const authSection = document.getElementById('authSection');
+    const mainSection = document.getElementById('mainSection');
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const signupBtn = document.getElementById('signupBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userEmail = document.getElementById('userEmail');
+
+    const champSearchInput = document.getElementById('champSearchInput');
+    const askAiBtn = document.getElementById('askAiBtn');
+    const aiResponseBox = document.getElementById('aiResponseBox');
+
+    const storageTitleInput = document.getElementById('storageTitleInput');
+    const storageContentInput = document.getElementById('storageContentInput');
+    const saveNoteBtn = document.getElementById('saveNoteBtn');
+
+    const dataList = document.getElementById('dataList');
+    const statusBox = document.getElementById('status');
+
+    let currentUser = null;
+    let currentItemsRef = null;
+
+    function setStatus(message) { statusBox.textContent = message; }
+
+    /* ====================================================================
+       1. Authentication (인증 로직)
+       ==================================================================== */
+    function getAccountInfo() {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value.trim();
+      if (!email || !password) { alert('이메일과 비밀번호를 모두 입력해주세요.'); return null; }
+      if (password.length < 6) { alert('비밀번호는 6자리 이상이어야 합니다.'); return null; }
+      return { email, password };
+    }
+
+    signupBtn.addEventListener('click', async () => {
+      const account = getAccountInfo();
+      if (!account) return;
+      try {
+        await createUserWithEmailAndPassword(auth, account.email, account.password);
+        alert('소환사 등록(회원가입)이 완료되었습니다!');
+      } catch (error) { alert(getKoreanErrorMessage(error.code)); }
+    });
+
+    loginBtn.addEventListener('click', async () => {
+      const account = getAccountInfo();
+      if (!account) return;
+      try {
+        await signInWithEmailAndPassword(auth, account.email, account.password);
+      } catch (error) { alert(getKoreanErrorMessage(error.code)); }
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      try { await signOut(auth); } catch (error) { alert('로그아웃 실패'); }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        authSection.classList.add('hidden');
+        mainSection.classList.remove('hidden');
+        userEmail.textContent = user.email;
+        emailInput.value = '';
+        passwordInput.value = '';
+        startRealtimeListener(user.uid);
+      } else {
+        currentUser = null;
+        authSection.classList.remove('hidden');
+        mainSection.classList.add('hidden');
+        userEmail.textContent = '';
+        dataList.innerHTML = '';
+        stopRealtimeListener();
+      }
+    });
+
+    /* ====================================================================
+       2. AI 분석 통신 로직 (Google Apps Script Proxy)
+       ==================================================================== */
+    askAiBtn.addEventListener('click', askLoLCoachAI);
+    champSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') askLoLCoachAI();
+    });
+
+    async function askLoLCoachAI() {
+      const championName = champSearchInput.value.trim();
+      if (!championName) { alert('분석할 챔피언 이름을 입력해 주세요.'); return; }
+
+      // 프론트엔드단에서 롤 백과사전에 어울리는 완벽한 가이드 형태로 페르소나 주입
+      const systemPrompt = `리그 오브 레전드의 전문가 입장에서 '${championName}' 챔피언에 대해 분석해줘. 다음 내용을 포함해야 해: 1. 현재 시즌 종합 성능 평가 및 티어 2. 이 챔피언을 상대하기 힘든 카운터 챔피언 3개와 각각의 대응법 3. 라인전 및 한타에서 사용하는 핵심 스킬 콤보(예: E-Q-평-W-R). 가독성 좋게 줄바꿈을 많이 써서 대답해줘.`;
+
+      try {
+        askAiBtn.disabled = true;
+        askAiBtn.textContent = '분석 중...';
+        aiResponseBox.textContent = `AI 챌린저 코치가 [${championName}] 데이터를 분석하고 있습니다. 잠시만 기다려주세요...`;
+
+        const response = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ question: systemPrompt })
+        });
+
+        const data = await response.json();
+        if (data.error) throw new Error(data.error);
+
+        const finalizedAnswer = data.answer || '답변을 생성하지 못했습니다.';
+        aiResponseBox.textContent = finalizedAnswer;
+
+        // 유저가 편하게 바로 저장할 수 있도록 아래 저장용 폼 텍스트 상자에 데이터를 자동 세팅
+        storageTitleInput.value = `[공략] ${championName} 핵심 요약 가이드`;
+        storageContentInput.value = finalizedAnswer;
+
+      } catch (error) {
+        console.error(error);
+        aiResponseBox.textContent = '오류가 발생했습니다.\n\n' + error.message;
+      } finally {
+        askAiBtn.disabled = false;
+        askAiBtn.textContent = 'AI 분석 요청';
+      }
+    }
+
+    /* ====================================================================
+       3. Realtime Database CRUD 로직 (나만의 공략 저장소)
+       ==================================================================== */
+    saveNoteBtn.addEventListener('click', addGuideNote);
+
+    async function addGuideNote() {
+      if (!currentUser) return;
+      const title = storageTitleInput.value.trim();
+      const content = storageContentInput.value.trim();
+
+      if (!title || !content) { alert('제목과 공략 내용을 작성해 주세요.'); return; }
+
+      try {
+        const itemsRef = ref(database, `users/${currentUser.uid}/items`);
+        const newItemRef = push(itemsRef);
+        await set(newItemRef, {
+          title,
+          content,
+          createdAt: new Date().toLocaleString('ko-KR'),
+          updatedAt: ''
+        });
+        storageTitleInput.value = '';
+        storageContentInput.value = '';
+        alert('나의 가이드북에 저장되었습니다!');
+      } catch (error) {
+        console.error(error);
+        alert('데이터 저장 실패');
+      }
+    }
+
+    function startRealtimeListener(uid) {
+      stopRealtimeListener();
+      setStatus('데이터 실시간 동기화 중...');
+      currentItemsRef = ref(database, `users/${uid}/items`);
+
+      onValue(currentItemsRef, (snapshot) => {
+        renderData(snapshot.val());
+        setStatus('실시간 동기화 완료');
+      }, (err) => {
+        console.error(err);
+        setStatus('보안 규칙 오류로 데이터를 불러올 수 없습니다.');
+      });
+    }
+
+    function stopRealtimeListener() {
+      if (currentItemsRef) { off(currentItemsRef); currentItemsRef = null; }
+    }
+
+    window.deleteData = async function(id) {
+      if (!currentUser || !confirm('이 가이드를 삭제하시겠습니까?')) return;
+      try {
+        await remove(ref(database, `users/${currentUser.uid}/items/${id}`));
+      } catch (error) { console.error(error); }
+    };
+
+    window.updateData = async function(id) {
+      if (!currentUser) return;
+      const editTitle = document.getElementById(`edit-title-${id}`).value.trim();
+      const editContent = document.getElementById(`edit-content-${id}`).value.trim();
+
+      if (!editTitle || !editContent) { alert('수정 내용을 모두 입력하세요.'); return; }
+
+      try {
+        await update(ref(database, `users/${currentUser.uid}/items/${id}`), {
+          title: editTitle,
+          content: editContent,
+          updatedAt: new Date().toLocaleString('ko-KR')
+        });
+        startRealtimeListener(currentUser.uid); // 리렌더링 복구
+      } catch (error) { console.error(error); }
+    };
+
+    function renderData(data) {
+      dataList.innerHTML = '';
+      if (!data) {
+        dataList.innerHTML = '<div class="empty">아직 저장된 챔피언 공략 가이드가 없습니다. AI 분석 결과를 저장해 보세요!</div>';
+        return;
+      }
+
+      Object.entries(data).reverse().forEach(([id, item]) => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.id = `item-${id}`;
+        div.innerHTML = `
+          <div>
+            <p class="item-title">${escapeHTML(item.title || '')}</p>
+            <p class="item-content">${escapeHTML(item.content || '')}</p>
+            <div class="item-date">
+              등록: ${item.createdAt || '-'} ${item.updatedAt ? ` / 수정: ${item.updatedAt}` : ''}
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="edit-btn secondary-btn" style="height:34px; font-size:13px;" onclick="showEditForm('${id}', '${escapeForAttribute(item.title || '')}', '${escapeForAttribute(item.content || '')}')">수정</button>
+            <button class="delete-btn danger-btn" style="height:34px; font-size:13px;" onclick="deleteData('${id}')">삭제</button>
+          </div>
+        `;
+        dataList.appendChild(div);
+      });
+    }
+
+    window.showEditForm = function(id, title, content) {
+      const itemBox = document.getElementById(`item-${id}`);
+      itemBox.innerHTML = `
+        <div class="edit-box">
+          <input id="edit-title-${id}" type="text" value="${title}" />
+          <textarea id="edit-content-${id}">${content}</textarea>
+          <div class="edit-actions">
+            <button class="success-btn" style="height:36px; font-size:13px;" onclick="updateData('${id}')">저장</button>
+            <button class="dark-btn" style="height:36px; font-size:13px;" onclick="startRealtimeListener(currentUser.uid)">취소</button>
+          </div>
+        </div>
+      `;
+    };
+
+    // 보안 특수문자 이스케이프 함수
+    function escapeHTML(text) {
+      return String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+    }
+    function escapeForAttribute(text) {
+      return escapeHTML(text).replaceAll('`', '&#096;');
+    }
+
+    function getKoreanErrorMessage(code) {
+      switch (code) {
+        case 'auth/email-already-in-use': return '이미 가입된 이메일입니다.';
+        case 'auth/invalid-email': return '이메일 형식이 올바르지 않습니다.';
+        case 'auth/weak-password': return '비밀번호가 안전하지 않습니다. 6자리 이상 설정하세요.';
+        case 'auth/user-not-found': case 'auth/wrong-password': case 'auth/invalid-credential': return '이메일 또는 비밀번호를 다시 확인하세요.';
+        default: return `오류 발생: ${code}`;
+      }
+    }
+  </script>
+</body>
+</html>
